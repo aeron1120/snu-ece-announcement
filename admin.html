@@ -116,11 +116,18 @@
             </div>
             <p class="review-status" id="kakao-backfill-status" aria-live="polite"></p>
             <div class="backfill-summary" id="kakao-backfill-summary" hidden></div>
+            <div class="backfill-selection-toolbar" id="kakao-backfill-selection-toolbar" hidden>
+                <label class="backfill-since-label" for="kakao-backfill-since">기준 날짜</label>
+                <input type="date" id="kakao-backfill-since">
+                <button class="btn btn-outline btn-small" type="button" onclick="setKakaoBackfillSelectionSince(true)">이 날짜 이후 선택</button>
+                <button class="btn btn-outline btn-small" type="button" onclick="setKakaoBackfillSelectionSince(false)">이 날짜 이후 선택 해제</button>
+                <span class="backfill-selection-count" id="kakao-backfill-selection-count" aria-live="polite"></span>
+            </div>
             <div class="backfill-table-wrap" id="kakao-backfill-table-wrap" hidden>
                 <table class="backfill-table">
                     <thead>
                         <tr>
-                            <th scope="col">포함</th>
+                            <th scope="col"><input class="backfill-include" type="checkbox" id="kakao-backfill-select-all" checked aria-label="모두 선택 또는 선택 해제" title="모두 선택 / 선택 해제" onchange="setAllKakaoBackfillSelection(this.checked)"></th>
                             <th scope="col">시각·발신</th>
                             <th scope="col">제목</th>
                             <th scope="col">발신 주체</th>
