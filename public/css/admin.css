@@ -523,7 +523,12 @@
 .backfill-table th { position: sticky; top: 0; z-index: 1; background: #f5f7fb; color: var(--text-sub); font-weight: 800; }
 .backfill-table input[type="text"],
 .backfill-table select { width: 100%; min-width: 130px; padding: 7px 8px; border: 1px solid var(--border); font: inherit; background: #fff; }
-.backfill-table .backfill-include { width: 18px; height: 18px; accent-color: var(--primary); }
+.backfill-table .backfill-include { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+.backfill-table tr.is-excluded td:not(:first-child) { opacity: 0.45; }
+.backfill-selection-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+.backfill-since-label { color: var(--text-sub); font-size: 13px; font-weight: 700; }
+.backfill-selection-toolbar input[type="date"] { padding: 6px 8px; border: 1px solid var(--border); font: inherit; background: #fff; }
+.backfill-selection-count { margin-left: auto; color: var(--text-sub); font-size: 13px; font-weight: 700; }
 .backfill-meta { display: grid; gap: 3px; min-width: 125px; color: var(--text-sub); }
 .backfill-meta strong { color: var(--text-main); }
 .backfill-thread-count { white-space: nowrap; color: var(--primary); font-weight: 700; }

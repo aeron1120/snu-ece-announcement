@@ -1091,6 +1091,13 @@ test('Kakao backfill is previewed and human-edited before entering the review in
     assert.match(html, /id="kakao-backfill-rows"/);
     assert.match(admin, /function previewKakaoBackfill/);
     assert.match(admin, /function importKakaoBackfill/);
+    assert.match(html, /id="kakao-backfill-select-all"[^>]*onchange="setAllKakaoBackfillSelection\(this\.checked\)"/);
+    assert.doesNotMatch(html, /<th scope="col">포함<\/th>/);
+    assert.match(html, /id="kakao-backfill-since"/);
+    assert.match(html, /setKakaoBackfillSelectionSince\(true\)/);
+    assert.match(html, /setKakaoBackfillSelectionSince\(false\)/);
+    assert.match(admin, /function setKakaoBackfillSelectionSince\(checked\)/);
+    assert.match(admin, /Date\.parse\(`\$\{value\}T00:00:00\+09:00`\)/);
     assert.match(server, /express\.raw\([\s\S]*text\/plain/);
     assert.match(server, /\/api\/admin\/backfill\/kakao\/preview/);
     assert.match(server, /\/api\/admin\/backfill\/kakao\/import/);

@@ -320,7 +320,76 @@ function renderKakaoBackfillPreview(stats) {
     rows.querySelectorAll('tr').forEach((row, index) => {
         row.querySelector('.backfill-category').value = kakaoBackfillDrafts[index]?.categorySlug || '';
     });
+    rows.onchange = event => {
+        if (event.target.classList.contains('backfill-include')) refreshKakaoBackfillSelection();
+    };
     wrap.hidden = kakaoBackfillDrafts.length === 0;
+    const toolbar = document.getElementById('kakao-backfill-selection-toolbar');
+    if (toolbar) toolbar.hidden = wrap.hidden;
+    setKakaoBackfillSinceRange();
+    refreshKakaoBackfillSelection();
+}
+
+function getKakaoBackfillIncludeBoxes() {
+    return Array.from(document.querySelectorAll('#kakao-backfill-rows .backfill-include'));
+}
+
+// 선택 개수, 머리 체크박스 상태, 제외된 줄 흐림을 한 번에 맞춘다.
+function refreshKakaoBackfillSelection() {
+    const boxes = getKakaoBackfillIncludeBoxes();
+    const selected = boxes.filter(box => box.checked).length;
+    boxes.forEach(box => box.closest('tr')?.classList.toggle('is-excluded', !box.checked));
+    const selectAll = document.getElementById('kakao-backfill-select-all');
+    if (selectAll) {
+        selectAll.checked = boxes.length > 0 && selected === boxes.length;
+        selectAll.indeterminate = selected > 0 && selected < boxes.length;
+    }
+    const count = document.getElementById('kakao-backfill-selection-count');
+    if (count) count.textContent = `선택 ${selected} / 전체 ${boxes.length}건`;
+}
+
+function setAllKakaoBackfillSelection(checked) {
+    getKakaoBackfillIncludeBoxes().forEach(box => { box.checked = checked; });
+    refreshKakaoBackfillSelection();
+}
+
+// 날짜 칸의 선택 범위를 원본 대화의 첫 날과 마지막 날로 제한한다(한국 시간 기준).
+function setKakaoBackfillSinceRange() {
+    const input = document.getElementById('kakao-backfill-since');
+    if (!input) return;
+    const days = kakaoBackfillDrafts
+        .map(draft => toKstDateString(draft.sourcePublishedAt))
+        .filter(Boolean)
+        .sort();
+    input.min = days[0] || '';
+    input.max = days[days.length - 1] || '';
+}
+
+function toKstDateString(value) {
+    const time = Date.parse(value);
+    if (Number.isNaN(time)) return '';
+    return new Date(time + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+// 기준 날짜 당일(한국 시간 0시)부터 그 뒤의 항목만 선택하거나 해제한다.
+// 그보다 이전 항목의 체크 상태는 건드리지 않는다.
+function setKakaoBackfillSelectionSince(checked) {
+    const value = document.getElementById('kakao-backfill-since')?.value;
+    if (!value) {
+        setKakaoBackfillStatus('기준 날짜를 먼저 고르세요.', true);
+        return;
+    }
+    const since = Date.parse(`${value}T00:00:00+09:00`);
+    let changed = 0;
+    document.querySelectorAll('#kakao-backfill-rows tr').forEach(row => {
+        const draft = kakaoBackfillDrafts[Number(row.dataset.backfillIndex)];
+        const sentAt = Date.parse(draft?.sourcePublishedAt);
+        if (Number.isNaN(sentAt) || sentAt < since) return;
+        row.querySelector('.backfill-include').checked = checked;
+        changed += 1;
+    });
+    refreshKakaoBackfillSelection();
+    setKakaoBackfillStatus(`${value} 이후 항목 ${changed}건을 ${checked ? '선택' : '선택 해제'}했습니다.`);
 }
 
 async function previewKakaoBackfill() {
